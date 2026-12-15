@@ -1,7 +1,7 @@
 # Detailed Implementation Plan
 
 This plan executes [BASE.md](BASE.md) against the specification in [CONTRACT.md](CONTRACT.md).
-Following the agreed build order: **Phase 0 (Foundation) -> Phase 1 (`api-nest/`) -> Phase 2 (`api-laravel/` + Contract Parity) -> Phase 3 (`web/`) -> Phase 4 (E2E Interchangeability & Docs)**.
+Following the agreed build order: **Phase 0 (Foundation) -> Phase 1 (`api-nest/`) -> Phase 2 (`api-laravel/` + Contract Parity) -> Phase 3 (`web/`) -> Phase 4 (E2E Interchangeability & Docs) -> Phase 5 (General Post-Implementation Adjustments)**.
 
 ---
 
@@ -274,3 +274,20 @@ Following the agreed build order: **Phase 0 (Foundation) -> Phase 1 (`api-nest/`
     - Selectable/matrix verification jobs where each job boots **one** DB service (`postgres` or `mysql`) + Redis (for `nest`), runs migrations + seeders, executes Playwright E2E against the **single active backend** (`api-nest/` or `api-laravel/`).
 - [x] **4.4 Template Documentation (`README.md` + `TECHNICAL.md`)**
   - Document local setup for both backends, `.env` tables, database switching (`postgres` / `mysql`), VPS (NestJS or Laravel + Redis) vs shared hosting (Laravel + DB queue/sync) deployment guides, and checklist for cloning the base into a new project.
+
+---
+
+## Phase 5 - General Post-Implementation Adjustments
+
+- [ ] **5.1 Documentation & Architecture Alignment**
+  - [x] Replace ASCII architecture blocks in `README.md` and `README.es.md` with Mermaid flowchart diagrams.
+  - [ ] Keep `CONTRACT.md`, `TECHNICAL.md`, and `PLAN.md` synchronized with any post-MVP schema, endpoint, or configuration adjustments.
+- [ ] **5.2 API Collection & Test Parity Follow-Ups**
+  - [ ] Complete any remaining `common-tests/collection/` coverage (such as `Configuration/` endpoints) and corresponding unit/E2E assertions.
+  - [ ] Re-run Playwright E2E parity (`common-tests/e2e/`) across both `api-nest/` and `api-laravel/` after post-implementation changes.
+- [ ] **5.3 UI/UX & Operational Refinements**
+  - [ ] Apply post-implementation UI/UX polish, responsive layout fixes, and accessibility checks in `web/`.
+  - [ ] Review environment defaults, log/export storage cleanup, and error/localization consistency across both backends.
+- [ ] **5.4 Dependency, Security & CI Hygiene**
+  - [ ] Run dependency and vulnerability audits (`npm audit`, `composer audit`) and keep lockfiles up to date.
+  - [ ] Verify GitHub Actions CI matrix passes cleanly across `postgres` / `mysql` and `api-nest/` / `api-laravel/`.

@@ -1,6 +1,4 @@
-# Base Administrativa Full-Stack (Next.js + NestJS / Laravel)
-
-[English](README.md) | Español
+# Administrador Full-Stack (Next.js + NestJS | Laravel)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat&logo=nextdotjs&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat&logo=react&logoColor=black)
@@ -12,6 +10,8 @@
 ![MySQL](https://img.shields.io/badge/MySQL-8.4-4479A1?style=flat&logo=mysql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7%2B-DC382D?style=flat&logo=redis&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-E2E-2EAD33?style=flat&logo=playwright&logoColor=white)
+
+[English](README.md) | **Español**
 
 Plantilla base administrativa full-stack orientada a producción y construida sobre una **arquitectura guiada por contrato**: un único frontend en **Next.js** funciona de manera idéntica contra un backend en **NestJS (TypeScript)** o un backend en **Laravel (PHP)**, respaldados por **PostgreSQL** o **MySQL**.
 
@@ -45,33 +45,31 @@ El sistema está diseñado para ejecutar **un solo backend a la vez** sobre el m
 
 ## Arquitectura
 
-```text
-+-------------------------------------------------------------------+
-|                        web/ (Next.js 16)                          |
-|   React 19 · TypeScript · Tailwind CSS · shadcn/ui · TanStack     |
-|   accessToken en memoria · Refresh único en 401 · Cliente OpenAPI |
-+---------------------------------+---------------------------------+
-                                  | HTTP/JSON (/api/v1) + Cookie HttpOnly
-                                  v
-          +-----------------------+-----------------------+
-          |  Un solo backend activo a la vez (puerto 3001)|
-          +-----------------------+-----------------------+
-          |                                               |
-+---------v---------+                           +---------v---------+
-|  api-nest/        |                           |  api-laravel/     |
-|  NestJS 12 (TS)   |                           |  Laravel 13 (PHP) |
-|  TypeORM + BullMQ |                           |  Eloquent + Queue |
-+---------+---------+                           +---------+---------+
-          |                                               |
-          +-----------------------+-----------------------+
-                                  |
-             +--------------------+--------------------+
-             v                                         v
-+-------------------------+               +-------------------------+
-|   PostgreSQL / MySQL    |               |          Redis          |
-|   Esquema unificado     |               |  BullMQ / Rate-limit /  |
-|   snake_case (UUID v7)  |               |  Cola opcional Laravel  |
-+-------------------------+               +-------------------------+
+```mermaid
+flowchart TB
+    web["web/ (Next.js 16)\nReact 19 · TypeScript · Tailwind CSS · shadcn/ui · TanStack\naccessToken en memoria · Refresh único en 401 · Cliente OpenAPI"]
+
+    web -->|"HTTP/JSON (/api/v1) + Cookie HttpOnly"| gw(["Un solo backend activo a la vez (puerto 3001)"])
+
+    subgraph backends["Backends Intercambiables (Paridad de Contrato API)"]
+        direction LR
+        nest["api-nest/\nNestJS 12 (TypeScript)\nTypeORM + BullMQ"]
+        laravel["api-laravel/\nLaravel 13 (PHP 8.4)\nEloquent + Queue"]
+    end
+
+    gw -.->|"Opción A"| nest
+    gw -.->|"Opción B"| laravel
+
+    subgraph data["Capa Compartida de Datos y Caché"]
+        direction LR
+        db[("PostgreSQL / MySQL\nEsquema unificado snake_case (UUID v7)")]
+        redis[("Redis\nBullMQ · Rate-limit · Cola opcional Laravel")]
+    end
+
+    nest --> db
+    nest --> redis
+    laravel --> db
+    laravel -.->|"Opcional (o database/sync)"| redis
 ```
 
 ---
